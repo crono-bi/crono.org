@@ -1,5 +1,5 @@
 <template>
-  <div class="download-table-container not-content" :style="{ '--btn-color': productColor }">
+  <div class="download-table-container not-content">
     <h2 v-if="title">{{ title }}</h2>
 
     <div v-if="loading" class="skeleton-wrapper" role="status" aria-live="polite">
@@ -29,7 +29,6 @@
           <col style="width: 7rem" />
           <col style="width: 9rem" />
           <col v-if="hasExpiration" style="width: 9rem" />
-          <col v-if="hasSetupUri" style="width: 7rem" />
         </colgroup>
         <thead :style="{ backgroundColor: productColor }">
           <tr>
@@ -37,7 +36,6 @@
             <th>{{ t('download.table.version') }}</th>
             <th>{{ t('download.table.date') }}</th>
             <th v-if="hasExpiration">{{ t('download.table.expiration') }}</th>
-            <th v-if="hasSetupUri"></th>
           </tr>
         </thead>
         <tbody>
@@ -46,18 +44,6 @@
             <td class="version-cell">{{ item.Version }}</td>
             <td class="date-cell">{{ formatDate(item.Date) }}</td>
             <td v-if="hasExpiration" class="date-cell">{{ formatDate(item.ExpirationDate) }}</td>
-            <td v-if="hasSetupUri" class="action-cell">
-              <a
-                v-if="item.SetupUri"
-                :href="item.SetupUri"
-                class="download-btn"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                {{ t('download.btn') }}
-              </a>
-            </td>
           </tr>
         </tbody>
       </table>
@@ -94,13 +80,7 @@ const error = ref<string | null>(null)
 
 const productColor = computed(() => getColorByReleaseName(props.product))
 const hasExpiration = computed(() => items.value.some((d: DownloadItem) => d.ExpirationDate))
-const hasSetupUri = computed(() => items.value.some((d: DownloadItem) => d.SetupUri))
-const columnCount = computed(() => {
-  let count = 3
-  if (hasExpiration.value) count++
-  if (hasSetupUri.value) count++
-  return count
-})
+const columnCount = computed(() => hasExpiration.value ? 4 : 3)
 
 onMounted(async () => {
   try {
@@ -180,38 +160,6 @@ onMounted(async () => {
 .date-cell {
   white-space: nowrap;
   color: var(--sl-color-gray-3);
-}
-
-.action-cell {
-  text-align: center;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-
-.download-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  width: 100%;
-  padding: 0.375rem 0.625rem;
-  background: color-mix(in srgb, var(--btn-color) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--btn-color) 30%, transparent);
-  border-radius: 0.375rem;
-  color: var(--btn-color);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.15s;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.download-btn:hover {
-  background: var(--btn-color);
-  border-color: var(--btn-color);
-  color: white;
 }
 
 .error-message,

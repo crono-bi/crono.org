@@ -4,11 +4,15 @@
  * y deduplica requests en vuelo.
  */
 
-import { API_BASE_URL, RELEASE_SECTIONS, toDownloadUrl, type DownloadItem, type ReleaseSection } from '../config/downloads'
+import { API_BASE_URL, RELEASE_SECTIONS, getStaticDownloadUrl, toDownloadUrl, type DownloadItem, type ReleaseSection } from '../config/downloads'
 
-/** Reescribe SetupUri al dominio público de descargas. */
+/**
+ * Normaliza SetupUri a la URL pública de descargas.
+ * Los releases con launcher estático apuntan siempre a la última versión;
+ * el resto reescribe la URI del API al dominio público de downloads.crono.org.
+ */
 function normalizeItem(item: DownloadItem): DownloadItem {
-  item.SetupUri = toDownloadUrl(item.SetupUri)
+  item.SetupUri = getStaticDownloadUrl(item.ReleaseName) ?? toDownloadUrl(item.SetupUri)
   return item
 }
 

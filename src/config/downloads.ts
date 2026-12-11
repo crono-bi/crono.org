@@ -10,6 +10,30 @@ const DOWNLOAD_BASE_URL = 'https://downloads.crono.org'
 const S3_UPDATES_PREFIX = 'https://s3.eu-west-1.amazonaws.com/downloads.crono.net/updates/'
 
 /**
+ * Launchers estáticos en la raíz de downloads.crono.org.
+ * Apuntan siempre a la última versión (el binario se sustituye en cada publicación).
+ * Solo los productos ya migrados; el resto (MSI, Excel, Server, Classic…)
+ * sigue usando el SetupUri versionado que devuelve la API.
+ */
+const STATIC_LAUNCHERS: Record<string, string> = {
+  CronoAnalysis: 'SetupCronoAnalysis.exe',
+  CronoAnalysis32: 'SetupCronoAnalysis32.exe',
+  CronoMetadata: 'SetupCronoMetadata.exe',
+  CronoMetadata32: 'SetupCronoMetadata32.exe',
+  CronoETL: 'SetupCronoETL.exe',
+  CronoETL32: 'SetupCronoETL32.exe',
+  CronoViewer: 'SetupCronoViewer.exe',
+  CronoReporting: 'SetupCronoReporting.exe',
+  CronoAdministrator: 'SetupCronoAdministrator.exe',
+}
+
+/** URL estática de descarga para releases migrados; null si no existe launcher. */
+export function getStaticDownloadUrl(releaseName: string): string | null {
+  const file = STATIC_LAUNCHERS[releaseName]
+  return file ? `${DOWNLOAD_BASE_URL}/${file}` : null
+}
+
+/**
  * Reescribe una URI del API (S3) a la URL pública de downloads.crono.org.
  * Descarta cualquier URI que no sea https (evita `javascript:` u otros esquemas en href).
  */
